@@ -6,9 +6,9 @@ export const swaggerSpec = swaggerJSDoc({
   definition: {
     openapi: "3.1.0",
     info: {
-      title: "Notas & Journal — Entrega 1",
+      title: "Notas & Journal",
       version: "1.0.0",
-      description: "Cadastro, login e CRUD de notas. Faça login e informe o JWT em Authorize para testar as notas.",
+      description: "CRUD das cinco entidades e progresso diário. Faça login e informe o JWT em Authorize para testar as rotas privadas.",
     },
     servers: [{ url: "/", description: "Servidor atual" }],
     components: {
@@ -21,7 +21,7 @@ export const swaggerSpec = swaggerJSDoc({
       },
       responses: Object.fromEntries([
         ["BadRequest", "Dados inválidos"], ["Unauthorized", "Credenciais ou token inválidos ou ausentes"],
-        ["NotFound", "Nota não encontrada ou pertencente a outro usuário"],
+        ["NotFound", "Recurso não encontrado ou pertencente a outro usuário"],
       ].map(([name, description]) => [name, {
         description,
         content: { "application/json": { schema: { $ref: "#/components/schemas/Erro" } } },

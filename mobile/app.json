@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Notas & Journal",
+    "slug": "notas-journal",
+    "version": "1.0.0",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "br.ufs.notasjournal",
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
+    },
+    "ios": {
+      "bundleIdentifier": "br.ufs.notasjournal",
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Selecione uma foto para anexar à nota.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

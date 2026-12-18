@@ -8,7 +8,7 @@ export function objectBody(value: unknown): Record<string, unknown> {
 }
 
 export function text(value: unknown, field: string, max: number, allowEmpty = false): string {
-  if (typeof value !== "string" || (!allowEmpty && !value.trim()) || value.length > max) {
+  if (typeof value !== "string" || value.includes("\0") || (!allowEmpty && !value.trim()) || value.length > max) {
     throw new AppError(`${field} deve ser um texto ${allowEmpty ? "" : "não vazio "}com até ${max} caracteres.`);
   }
   return value;

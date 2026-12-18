@@ -18,3 +18,19 @@ export async function create(props: UsuarioProps) {
   );
   return fromRow(result.rows[0]);
 }
+
+export async function findById(id: number) {
+  const {rows} = await pool.query<UsuarioRow>("SELECT * FROM usuario WHERE id=$1",[id]);
+  return rows.length ? fromRow(rows[0]) : null;
+}
+
+export async function update(id: number, nome: string, email: string, hash?: string) {
+  const {rows} = await pool.query<UsuarioRow>(
+    "UPDATE usuario SET nome=$2,email=$3,senha_hash=coalesce($4,senha_hash) WHERE id=$1 RETURNING *",
+    [id,nome,email,hash]);
+  return rows.length ? fromRow(rows[0]) : null;
+}
+
+export async function remove(id: number) {
+  return (await pool.query("DELETE FROM usuario WHERE id=$1",[id])).rowCount;
+}

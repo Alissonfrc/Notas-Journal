@@ -22,11 +22,12 @@
   "name": "notas-journal-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Entrega 1 de Programação B: login e CRUD de notas",
+  "description": "API do Notas & Journal",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
+    "test": "tsx --test scripts/agenda.test.ts",
     "dev": "tsx watch src/server.ts",
     "start": "node dist/src/server.js",
     "build": "tsc",
