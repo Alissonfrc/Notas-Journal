@@ -2,19 +2,82 @@
 
 O **Notas & Journal** é uma aplicação de organização pessoal inspirada no [HelloHabit](https://play.google.com/store/apps/details?id=com.studio.hellohabit) e no conceito de **Bullet Journal**. Seu objetivo é ajudar o usuário a organizar tarefas, escrever notas e acompanhar hábitos e metas diárias.
 
-O projeto é desenvolvido para a disciplina de **Programação B — 2026.2**. A solução completa prevê uma API com banco de dados e dois clientes:
+O projeto é desenvolvido para a disciplina de **Programação B — 2026.2**. A solução inclui uma API com banco de dados e dois clientes:
 
 - **Web:** para organizar e visualizar tarefas, notas e hábitos.
 - **Mobile:** para registrar atividades e acompanhar o progresso no dia a dia.
 
-## Escopo atual: entrega 1
+## Escopo atual
 
-- Modelagem conceitual em UML, com pelo menos cinco entidades.
-- Script do banco de dados relacional correspondente ao modelo.
-- Login no backend.
-- CRUD completo de notas no backend, com documentação da API.
+A API oferece cadastro, login JWT, CRUD das cinco entidades, imagens em notas e progresso diário de hábitos. Os clientes web e mobile usam a mesma API e compartilham o contrato de dados e os formulários em shared/.
 
-Esta entrega implementa o cadastro de usuários, o login e o CRUD de notas. As cinco entidades estão contempladas no modelo e nas migrations. Os frontends e os CRUDs das demais entidades ficam para as próximas entregas.
+## Executar os clientes
+
+Use Node.js 24 LTS e npm. Abra um terminal na raiz do projeto para cada serviço. As pastas web, mobile e shared devem permanecer lado a lado. Para configurar um banco novo, veja a seção [Como executar a API](#como-executar-a-api). Se a API já estiver rodando, mantenha o terminal aberto.
+
+### Terminal 1 · API
+
+~~~powershell
+cd backend
+npm run migrate
+npm run dev
+~~~
+
+O servidor usa a porta 3000 e a documentação fica em [Swagger](http://localhost:3000/api-docs). O seed é opcional. Para testar a integração entre dispositivos use uma conta própria, sem dados reais.
+
+### Terminal 2 · Web
+
+~~~powershell
+cd web
+npm install
+npm run dev
+~~~
+
+Abra [http://localhost:5173](http://localhost:5173) ou a porta indicada pelo Vite. O proxy encaminha /api para localhost:3000. O cliente usa React, TypeScript, componentes controlados e a API History do navegador. Cada lista, detalhe e edição tem URL própria. Para hospedar a pasta dist, configure o servidor para retornar index.html em rotas da aplicação e encaminhar /api ao Express. Se as origens forem diferentes, defina VITE_API_URL em web/.env antes do build e inclua a origem do site em CORS_ORIGINS do backend.
+
+~~~powershell
+npm run typecheck
+npm run build
+~~~
+
+### Terminal 3 · Android ou iOS
+
+O app usa React Native com Expo SDK 58, React Navigation, SafeAreaProvider e FlatList. A sessão fica no SecureStore. Use Expo Go compatível com esse SDK e conecte celular e computador à mesma rede.
+
+~~~powershell
+cd mobile
+npm install
+npx expo install --fix
+npm run typecheck
+npm start
+~~~
+
+Leia o QR Code com o Expo Go no Android ou com a câmera no iOS. Em desenvolvimento o app tenta usar o host informado pelo Expo e a porta 3000. Se precisar definir outro endereço, use o PowerShell na pasta mobile antes de iniciar o Expo.
+
+~~~powershell
+ipconfig
+$env:EXPO_PUBLIC_API_URL = "http://192.168.1.20:3000"
+npx expo start --clear
+~~~
+
+Troque o IP pelo IPv4 do computador. No emulador Android use http://10.0.2.2:3000. No celular, localhost é o próprio aparelho. Teste o endereço com /api-docs no navegador do celular. Se necessário, permita o Node na rede privada do Windows. Use HTTP apenas em desenvolvimento em rede confiável com dados de teste.
+
+Também é possível definir EXPO_PUBLIC_API_URL em mobile/.env. Use só a origem, sem /api. Para Codespaces, use a origem HTTPS encaminhada da porta 3000, acessível ao dispositivo. Uma porta pública expõe a API enquanto permanecer aberta. Encerre o compartilhamento ao terminar e não exponha o banco de dados. O túnel do Expo por si só não publica o Express.
+
+### APK de teste com EAS
+
+Use uma API HTTPS acessível fora do computador. Em produção, configure DATABASE_URL, DATABASE_SSL e JWT_SECRET apenas no servidor de backend, execute as migrations e use npm run build e npm start. Se o serviço fornecer PORT automaticamente, mantenha esse valor. Não inclua credenciais do banco na aplicação móvel.
+
+Na pasta mobile, com sua conta Expo e a URL real da API, execute:
+
+~~~powershell
+npx eas-cli@latest login
+npx eas-cli@latest init
+npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://seu-servidor.example.org --visibility plaintext
+npm run apk
+~~~
+
+O perfil preview em mobile/eas.json gera um APK para instalação interna. A URL é pública e incorporada ao build. Ao trocar de servidor, atualize essa variável no EAS e gere um novo APK. Inclua shared/ no envio do monorepo.
 
 ## Modelo conceitual
 
@@ -40,17 +103,6 @@ O **hábito** define o objetivo; o **registro do hábito** guarda cada realizaç
 
 A imagem opcional de `Nota` é armazenada como dados binários no PostgreSQL. A senha de `Usuario` é armazenada como hash bcrypt.
 
-## Funcionalidades previstas para as próximas entregas
-
-- CRUD de tarefas, hábitos e registros de hábitos.
-- Marcação de tarefas como concluídas.
-- Definição de metas diárias e registro de quantidades realizadas.
-- Consulta ao histórico de hábitos.
-- Lembretes opcionais para hábitos e tarefas.
-- Cálculo do percentual diário de uma meta: quantidade registrada no dia dividida pela meta diária, multiplicada por 100.
-
-O cálculo de progresso é a proposta de processamento no backend para a continuidade do trabalho.
-
 ## Tecnologias
 
 - **Node.js e TypeScript:** execução com `tsx` durante o desenvolvimento e compilação com `tsc`.
@@ -61,8 +113,7 @@ O cálculo de progresso é a proposta de processamento no backend para a continu
 - **`swagger-jsdoc` e `swagger-ui-express`:** documentação OpenAPI gerada dos comentários do código.
 - **Modelagem:** UML no diagrams.net, em formato `.drawio`.
 
-## Como executar a entrega 1
-Guia para me lembrar.
+## Como executar a API
 
 Requisitos: **Node.js 20 ou superior**, npm e **PostgreSQL com a extensão `pgcrypto` disponível** para os dados de demonstração. Execute os comandos de npm dentro da pasta `backend`.
 
@@ -109,7 +160,7 @@ npm start
 
 Mantenha a pasta `src` junto da distribuição, pois o Swagger lê seus comentários JSDoc. Todos os comandos acima devem ser executados na pasta `backend`.
 
-## Rotas da entrega 1
+## Rotas da API
 
 | Método | Rota | Autenticação | Finalidade |
 | --- | --- | --- | --- |
@@ -120,6 +171,32 @@ Mantenha a pasta `src` junto da distribuição, pois o Swagger lê seus comentá
 | POST | `/api/notas` | JWT | Criar nota. |
 | PUT | `/api/notas/:id` | JWT | Substituir os campos editáveis de uma nota. |
 | DELETE | `/api/notas/:id` | JWT | Excluir nota, retornando `204` sem corpo. |
+| GET, PUT, DELETE | /api/usuarios/me | JWT | Consultar, editar ou excluir a própria conta e seus dados. |
+| GET, POST | /api/tarefas | JWT | Listar ou criar tarefas. |
+| GET, PUT, DELETE | /api/tarefas/:id | JWT | Consultar, substituir ou excluir uma tarefa. |
+| GET, POST | /api/habitos | JWT | Listar ou criar hábitos. |
+| GET, PUT, DELETE | /api/habitos/:id | JWT | Consultar, substituir ou excluir um hábito. |
+| GET, POST | /api/habitos/:habitoId/registros | JWT | Histórico e registro de quantidades. |
+| GET, PUT, DELETE | /api/habitos/:habitoId/registros/:id | JWT | Consultar, substituir ou excluir um registro. |
+| GET | /api/habitos/:id/progresso?data=2026-12-16 | JWT | Total e percentual da meta no dia. |
+
+### Integração dos clientes
+
+Configure CORS_ORIGINS no .env com as origens web separadas por vírgula. O token dura duas horas. PUT substitui os campos editáveis. Ao editar o perfil, envie nome e email e omita senha para mantê-la.
+
+- Em tarefas, o status concluida preenche dataConclusao automaticamente. Voltar a pendente ou em_andamento limpa essa data.
+- Envie instantes com fuso, por exemplo 2026-12-16T08:00:00-03:00. O horário de lembrete é armazenado para uso pelos clientes. O aviso é exibido pelos clientes em Meu dia.
+- O progresso usa o dia civil em America/Sao_Paulo, por padrão hoje. Divide a soma das quantidades pela meta atual e multiplica por 100, com duas casas decimais e sem limite de 100%. Para abandonar, o percentual indica consumo do limite.
+- Excluir um hábito remove seus registros. Se houver notas vinculadas, a API retorna 409. Desvincule as notas antes de repetir a operação.
+
+### Testes
+
+Na pasta backend, execute npm test para validar entradas e autenticação. Para incluir a integração, use um banco de testes separado com as migrations aplicadas. Em uma sessão PowerShell dedicada, defina DATABASE_URL para esse banco, execute npm run migrate, depois execute:
+
+~~~powershell
+$env:TEST_DATABASE_URL = $env:DATABASE_URL
+npm test
+~~~
 
 ### Como testar manualmente no Swagger
 
@@ -161,6 +238,10 @@ Erros retornam o formato `{ "error": { "code": "...", "message": "..." } }`, com
 
 ## Organização do repositório
 
+Cada entidade tem cinco arquivos. As rotas associam o caminho HTTP ao controller e documentam as operações no Swagger. O controller descreve os schemas, valida a entrada e envia a resposta. O service trata regras de negócio e erros. O repository executa SQL parametrizado e instancia a classe definida em entity.
+
+Por exemplo, GET /api/tarefas passa por tarefas.routes.ts, getAll no controller, listAll no service e findAll no repository. Cada linha vira uma instância de Tarefa e o Express usa toJSON ao enviar a lista.
+
 ```text
 backend/
   migrations/       Scripts das cinco entidades
@@ -169,8 +250,12 @@ backend/
     auth/           Login e middleware JWT
     docs/           Configuração do Swagger
     errors/         AppError e tratamento de erros
-    notas/          CRUD com routes, controller, service, repository e entity
-    usuarios/       Cadastro e consulta para autenticação
+    notas/          Notas com imagem opcional
+    usuarios/       Cadastro e gestão da própria conta
+    tarefas/        Tarefas e conclusão
+    habitos/        Hábitos e progresso diário
+    registros/      Histórico de realizações dos hábitos
+    agenda.ts       Validação de tarefas, hábitos e registros
     app.ts          Configuração do Express
     server.ts       Inicialização do servidor
   migrate.ts        Script de execução das migrations
@@ -178,5 +263,3 @@ backend/
 ativ1.md            Registro da atividade inicial, anterior à revisão do modelo
 modelagem-conceitual.drawio   Modelo conceitual atual
 ```
-
-Para a submissão, publique a versão revisada na branch `entrega1` do GitHub e informe o link no SIGAA, conforme o enunciado.

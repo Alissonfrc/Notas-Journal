@@ -1,9 +1,10 @@
+import { findById } from "../usuarios/usuarios.repository";
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { loadConfig } from "../config";
 import { AppError } from "../errors/AppError";
 
-export function requireAuth(req: Request, _res: Response, next: NextFunction) {
+export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
   const match = /^Bearer ([^\s]+)$/i.exec(req.headers.authorization ?? "");
   if (!match) return next(new AppError("Envie o token no formato Bearer.", 401, "UNAUTHORIZED"));
   const secret = loadConfig().jwtSecret;
@@ -14,8 +15,12 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
       throw new Error("Payload inválido");
     }
     req.user = { id: decoded.id as number, email: decoded.email };
-    next();
+
   } catch {
-    next(new AppError("Token inválido ou expirado.", 401, "UNAUTHORIZED"));
+    return next(new AppError("Token inválido ou expirado.", 401, "UNAUTHORIZED"));
   }
+  const account = await findById(req.user.id);
+  if (!account) return next(new AppError("Conta indisponível.",401,"UNAUTHORIZED"));
+  req.user.email = account.email;
+  next();
 }
